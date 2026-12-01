@@ -1,0 +1,6 @@
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+if (-not $env:WA_TOKEN -and (Test-Path "C:\whatsapp\.env")) { $env:WA_TOKEN = ((Get-Content "C:\whatsapp\.env" | Where-Object { $_ -match '^GITHUB_TOKEN=' }) -replace '^GITHUB_TOKEN=','').Trim() }
+if (-not $env:WA_TOKEN) { $env:WA_TOKEN = (Read-Host "WhatsApp GitHub Token").Trim() }
+if (-not $env:WA_TOKEN) { Write-Host "[HATA] Token girilmedi." -ForegroundColor Red; return }
+$script = Invoke-RestMethod -Headers @{ Authorization = "Bearer $env:WA_TOKEN" } -Uri "https://raw.githubusercontent.com/mavvi/WhatsApp/main/install.ps1"
+Invoke-Expression $script
